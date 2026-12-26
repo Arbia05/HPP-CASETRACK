@@ -47,9 +47,9 @@ $pct  = $prog[$case['status']] ?? 0;
 
   <!-- Breadcrumb -->
   <nav class="flex items-center gap-2 text-sm text-[#8e706c] mb-6">
-    <a href="/hpp-casetrack/client/dashboard.php" class="hover:text-[#800000]">Dashboard</a>
+    <a href="<?= getBasePath() ?>client/dashboard.php" class="hover:text-[#800000]">Dashboard</a>
     <span class="material-symbols-outlined text-[16px]">chevron_right</span>
-    <a href="/hpp-casetrack/client/cases.php" class="hover:text-[#800000]">Kasus Saya</a>
+    <a href="<?= getBasePath() ?>client/cases.php" class="hover:text-[#800000]">Kasus Saya</a>
     <span class="material-symbols-outlined text-[16px]">chevron_right</span>
     <span class="text-[#191c1d] font-medium truncate max-w-[200px]"><?= sanitize($case['title']) ?></span>
   </nav>

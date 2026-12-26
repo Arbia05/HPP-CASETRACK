@@ -1,8 +1,8 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/config/auth.php';
 require_once __DIR__ . '/includes/functions.php';
 
-if (isLoggedIn()) redirect('/hpp-casetrack/client/dashboard.php');
+if (isLoggedIn()) redirect('client/dashboard.php');
 
 $error = $success = '';
 
@@ -39,10 +39,10 @@ if (isPost()) {
             $userId = $db->lastInsertId();
 
             // In a real app: send OTP via email. For demo, store in session.
-            session_start();
+            startSession();
             $_SESSION['otp_email']  = $email;
             $_SESSION['otp_code']   = $otp; // demo only
-            redirect('/hpp-casetrack/otp-verify.php');
+            redirect('otp-verify.php');
         }
     }
 }

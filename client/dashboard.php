@@ -47,7 +47,7 @@ include __DIR__ . '/../includes/sidebar.php';
       <p class="text-sm text-[#5a413d] mt-1">Ringkasan perkara hukum dan aktivitas terbaru Anda.</p>
     </div>
     <div class="flex gap-3">
-      <a href="/hpp-casetrack/client/new-case-step1.php" class="btn-gold">
+      <a href="<?= getBasePath() ?>client/new-case-step1.php" class="btn-gold">
         <span class="material-symbols-outlined text-[18px]">add_circle</span>
         Ajukan Kasus Baru
       </a>
@@ -112,7 +112,7 @@ include __DIR__ . '/../includes/sidebar.php';
       <div class="card overflow-hidden">
         <div class="px-6 py-4 border-b border-[#e2bfb9] flex items-center justify-between">
           <h2 class="font-bold text-[#191c1d]">Kasus Aktif Saya</h2>
-          <a href="/hpp-casetrack/client/cases.php" class="text-sm text-[#800000] hover:underline font-medium flex items-center gap-1">
+          <a href="<?= getBasePath() ?>client/cases.php" class="text-sm text-[#800000] hover:underline font-medium flex items-center gap-1">
             Lihat Semua <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
           </a>
         </div>
@@ -131,7 +131,7 @@ include __DIR__ . '/../includes/sidebar.php';
                   <?php if ($case['lawyer_name']): ?> · PJ: <?= sanitize($case['lawyer_name']) ?><?php endif; ?>
                 </p>
               </div>
-              <a href="/hpp-casetrack/client/case-detail.php?id=<?= $case['id'] ?>" class="text-[#800000] hover:bg-[#fff1f1] p-1.5 rounded-lg transition-colors shrink-0">
+              <a href="<?= getBasePath() ?>client/case-detail.php?id=<?= $case['id'] ?>" class="text-[#800000] hover:bg-[#fff1f1] p-1.5 rounded-lg transition-colors shrink-0">
                 <span class="material-symbols-outlined text-[20px]">arrow_forward_ios</span>
               </a>
             </div>
@@ -199,7 +199,7 @@ include __DIR__ . '/../includes/sidebar.php';
               <p class="text-sm font-semibold text-[#191c1d]">Invoice <?= sanitize($inv['invoice_number']) ?></p>
               <p class="text-xs text-[#5a413d] mt-0.5"><?= sanitize($inv['case_title']) ?></p>
               <p class="text-sm font-bold text-[#800000] mt-1"><?= formatRupiah($inv['amount']) ?></p>
-              <a href="/hpp-casetrack/client/invoice.php?id=<?= $inv['id'] ?>" class="text-xs text-[#800000] hover:underline font-medium mt-2 inline-block">
+              <a href="<?= getBasePath() ?>client/invoice.php?id=<?= $inv['id'] ?>" class="text-xs text-[#800000] hover:underline font-medium mt-2 inline-block">
                 <?= $inv['status'] === 'unpaid' ? 'Bayar Sekarang →' : 'Lihat Status →' ?>
               </a>
             </div>
@@ -251,7 +251,7 @@ include __DIR__ . '/../includes/sidebar.php';
             <span>Sen–Jum, 08:00–17:00</span>
           </div>
         </div>
-        <a href="https://wa.me/6281234567890" target="_blank"
+        <a href="https://wa.me/6281389018975" target="_blank"
           class="mt-4 inline-flex items-center gap-2 bg-white text-[#800000] font-semibold text-sm px-4 py-2 rounded-lg hover:bg-[#fed65b] transition-colors">
           <span class="material-symbols-outlined text-[18px]">chat</span>
           Chat via WhatsApp

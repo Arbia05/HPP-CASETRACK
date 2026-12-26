@@ -16,7 +16,7 @@ $stmt = $db->prepare("
 ");
 $stmt->execute([$id]);
 $case = $stmt->fetch();
-if (!$case) redirect('/hpp-casetrack/legal-admin/cases.php');
+if (!$case) redirect('/legal-admin/cases.php');
 
 $success = $error = '';
 

@@ -61,9 +61,9 @@ include __DIR__ . '/../includes/header.php';
 <div class="p-6 md:p-8 max-w-2xl mx-auto">
 
   <nav class="flex items-center gap-2 text-sm text-[#8e706c] mb-6">
-    <a href="/hpp-casetrack/admin/dashboard.php" class="hover:text-[#800000]">Dashboard</a>
+    <a href="<?= getBasePath() ?>admin/dashboard.php" class="hover:text-[#800000]">Dashboard</a>
     <span class="material-symbols-outlined text-[16px]">chevron_right</span>
-    <a href="/hpp-casetrack/admin/users.php" class="hover:text-[#800000]">Pengguna</a>
+    <a href="<?= getBasePath() ?>admin/users.php" class="hover:text-[#800000]">Pengguna</a>
     <span class="material-symbols-outlined text-[16px]">chevron_right</span>
     <span class="text-[#191c1d] font-medium">Tambah Baru</span>
   </nav>
@@ -159,7 +159,7 @@ include __DIR__ . '/../includes/header.php';
       <div class="section-divider"></div>
 
       <div class="flex gap-3 justify-end">
-        <a href="/hpp-casetrack/admin/users.php" class="btn-outline">Batal</a>
+        <a href="<?= getBasePath() ?>admin/users.php" class="btn-outline">Batal</a>
         <button type="submit" class="btn-primary px-8">
           <span class="material-symbols-outlined text-[18px]">person_add</span>
           Buat Akun

@@ -1,4 +1,7 @@
-﻿<?php
+<?php
+ini_set('display_errors', '1');
+error_reporting(E_ALL);
+
 require_once __DIR__ . '/../config/auth.php';
 require_once __DIR__ . '/../includes/functions.php';
 requireRole('client');
@@ -22,7 +25,7 @@ if (isPost()) {
         }
 
         if (!$error) {
-            $stmt = $db->prepare("INSERT INTO complaints (client_id, case_category, title, description, attachment_path, status) VALUES (?,?,?,?,?,?)");
+            $stmt = $db->prepare("INSERT INTO complaints (client_id, category, title, description, attachment_path, status) VALUES (?,?,?,?,?,?)");
             $stmt->execute([$user['id'], $category, $title, $description, $attachPath, 'new']);
             $complaintId = $db->lastInsertId();
 
@@ -33,9 +36,8 @@ if (isPost()) {
             }
 
             // Store in session for step 2
-            session_start();
             $_SESSION['complaint_id'] = $complaintId;
-            redirect('/hpp-casetrack/client/new-case-step2.php');
+            redirect(getBasePath() . 'client/new-case-step2.php');
         }
     }
 }
@@ -133,7 +135,7 @@ include __DIR__ . '/../includes/header.php';
       <div class="section-divider"></div>
 
       <div class="flex gap-3 justify-end">
-        <a href="/hpp-casetrack/client/dashboard.php" class="btn-outline">Batal</a>
+        <a href="<?= getBasePath() ?>client/dashboard.php" class="btn-outline">Batal</a>
         <button type="submit" class="btn-primary px-8">
           Lanjutkan <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
         </button>
@@ -143,5 +145,9 @@ include __DIR__ . '/../includes/header.php';
 </div>
 </div>
 </div>
-<script>initDropzone('dropzone','attachment','file-preview');</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    initDropzone('dropzone','attachment','file-preview');
+});
+</script>
 <?php include __DIR__ . '/../includes/footer.php'; ?>

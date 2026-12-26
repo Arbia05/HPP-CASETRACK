@@ -38,8 +38,8 @@ $navItems = [
     ['icon'=>'receipt_long', 'label'=>'Reimbursement',  'url'=>'lawyer/reimbursement.php'],
   ],
   'finance' => [
-    ['icon'=>'dashboard',       'label'=>'Dashboard',        'url'=>'finance/dashboard.php'],
-    ['icon'=>'receipt_long',    'label'=>'Invoice',          'url'=>'finance/invoices.php'],
+    ['icon'=>'dashboard',        'label'=>'Dashboard',        'url'=>'finance/dashboard.php'],
+    ['icon'=>'receipt_long',     'label'=>'Invoice',          'url'=>'finance/invoices.php'],
     ['icon'=>'account_balance_wallet','label'=>'Manajemen Fee','url'=>'finance/fees.php'],
     ['icon'=>'currency_exchange','label'=>'Reimbursement',   'url'=>'finance/reimbursements.php'],
   ],
@@ -57,7 +57,8 @@ $navItems = [
 ];
 
 $currentItems = $navItems[$role] ?? [];
-$currentPath  = $_SERVER['SCRIPT_NAME'];
+$currentPath  = $_SERVER['SCRIPT_NAME'] ?? '';
+$userName     = $user['name'] ?? 'User';
 ?>
 
 <!-- Sidebar -->
@@ -68,7 +69,7 @@ $currentPath  = $_SERVER['SCRIPT_NAME'];
 
   <!-- Brand -->
   <div class="px-6 pt-6 pb-5 border-b border-white/10">
-    <a href="<?= $base ?>index.php" class="flex items-center gap-3">
+    <a href="<?= rtrim($base, '/') ?>/index.php" class="flex items-center gap-3">
       <div class="w-10 h-10 rounded-xl bg-[#fed65b] flex items-center justify-center shadow">
         <span class="material-symbols-outlined text-[#800000] text-xl font-bold">gavel</span>
       </div>
@@ -83,8 +84,8 @@ $currentPath  = $_SERVER['SCRIPT_NAME'];
   <nav class="flex-1 px-3 py-4 overflow-y-auto custom-scrollbar">
     <ul class="space-y-1">
       <?php foreach ($currentItems as $item):
-        $href = $base . $item['url'];
-        $isActive = str_ends_with($currentPath, $item['url']) || str_ends_with($currentPath, str_replace('.php','',$item['url']));
+        $href = rtrim($base, '/') . '/' . ltrim($item['url'], '/');
+        $isActive = str_ends_with($currentPath, $item['url']) || str_ends_with($currentPath, str_replace('.php', '', $item['url']));
       ?>
       <li>
         <a href="<?= $href ?>"
@@ -105,13 +106,13 @@ $currentPath  = $_SERVER['SCRIPT_NAME'];
   <div class="px-4 py-4 border-t border-white/10">
     <div class="flex items-center gap-3">
       <div class="w-9 h-9 rounded-full bg-[#fed65b] flex items-center justify-center text-[#800000] font-bold text-sm shrink-0">
-        <?= strtoupper(substr($user['name'], 0, 1)) ?>
+        <?= strtoupper(substr($userName, 0, 1)) ?>
       </div>
       <div class="min-w-0">
-        <p class="text-sm font-semibold truncate"><?= sanitize($user['name']) ?></p>
+        <p class="text-sm font-semibold truncate"><?= sanitize($userName) ?></p>
         <p class="text-xs text-white/60 truncate"><?= ROLE_NAMES[$role] ?? $role ?></p>
       </div>
-      <a href="<?= $base ?>api/auth/logout.php" class="ml-auto p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors" title="Keluar">
+      <a href="<?= rtrim($base, '/') ?>/api/auth/logout.php" class="ml-auto p-1.5 rounded-lg hover:bg-white/10 text-white/60 hover:text-white transition-colors" title="Keluar">
         <span class="material-symbols-outlined text-[18px]">logout</span>
       </a>
     </div>

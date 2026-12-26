@@ -3,8 +3,8 @@
 -- Updated: Synced with application code
 -- ============================================================
 
-CREATE DATABASE IF NOT EXISTS hpp_casetrack CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE hpp_casetrack;
+-- CREATE DATABASE IF NOT EXISTS hpp_casetrack CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- USE hpp_casetrack;
 
 -- ============================================================
 -- TABLE 1: users

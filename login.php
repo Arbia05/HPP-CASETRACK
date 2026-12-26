@@ -2,10 +2,23 @@
 require_once __DIR__ . '/config/auth.php';
 require_once __DIR__ . '/includes/functions.php';
 
-// Redirect if already logged in
+// Pemetaan role database ke folder fisik di server (mencegah error 404 akibat bentrok '_' vs '-')
+$roleRedirects = [
+    'admin'        => 'admin/dashboard.php',
+    'legal_admin'  => 'legal-admin/dashboard.php',
+    'ceo'          => 'ceo/dashboard.php',
+    'pengacara_pj' => 'pengacara-pj/dashboard.php',
+    'lawyer'       => 'lawyer/dashboard.php',
+    'finance'      => 'finance/dashboard.php',
+    'head_finance' => 'head-finance/dashboard.php',
+    'client'       => 'client/dashboard.php',
+];
+
+// Redirect jika sudah login
 if (isLoggedIn()) {
-    $redirects = ROLE_REDIRECTS;
-    redirect($redirects[currentUser()['role']] ?? '/client/dashboard.php');
+    $userRole = currentUser()['role'] ?? 'client';
+    $target = $roleRedirects[$userRole] ?? 'client/dashboard.php';
+    redirect($target);
 }
 
 if (isPost()) {
@@ -25,7 +38,9 @@ if (isPost()) {
     } else {
         $result = login($email, $password);
         if ($result['success']) {
-            redirect($result['redirect']);
+            $userRole = currentUser()['role'] ?? 'client';
+            $target = $roleRedirects[$userRole] ?? 'client/dashboard.php';
+            redirect($target);
         } else {
             $error = $result['message'];
         }
@@ -242,7 +257,7 @@ document.getElementById('password').addEventListener('input', function() {
   this.classList.remove('border-red-500');
 });
 
-// Penanganan submit form & cegah klik berulang (TS-05 s/d TS-08, TS-14 / TC-LOGIN-007 s/d TC-LOGIN-010, TC-LOGIN-016)
+// Penanganan submit form & cegah klik berulang
 let isSubmitting = false;
 const loginForm = document.getElementById('login-form');
 
@@ -290,7 +305,7 @@ loginForm.addEventListener('submit', function(e) {
     return false;
   }
 
-  // Cegah submit ganda jika user mengklik tombol berkali-kali (TC-LOGIN-016)
+  // Cegah submit ganda jika user mengklik tombol berkali-kali
   if (isSubmitting) {
     e.preventDefault();
     return false;

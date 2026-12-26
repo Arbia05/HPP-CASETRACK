@@ -1,1 +1,13 @@
-Options -Indexes
+RewriteEngine On
+RewriteBase /
+
+# Proteksi file konfigurasi sensitif
+<Files "config.php">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+<Files "database.php">
+    Order Allow,Deny
+    Deny from all
+</Files>

@@ -2,10 +2,10 @@
 // ============================================================
 // HPP-CaseTrack — Database Configuration
 // ============================================================
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');       // Sesuaikan dengan user MySQL Anda
-define('DB_PASS', '');           // Sesuaikan dengan password MySQL Anda
-define('DB_NAME', 'hpp_casetrack');
+define('DB_HOST', 'sql205.infinityfree.com');
+define('DB_USER', 'if0_43394572');
+define('DB_PASS', 'Arbia2005');
+define('DB_NAME', 'if0_43394572_casetrack');
 define('DB_CHARSET', 'utf8mb4');
 
 function getDB() {

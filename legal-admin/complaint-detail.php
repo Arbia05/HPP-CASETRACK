@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/../config/auth.php';
 require_once __DIR__ . '/../includes/functions.php';
 requireRole('legal_admin');
@@ -6,12 +6,12 @@ $user = currentUser();
 $db   = getDB();
 
 $id = (int)($_GET['id'] ?? 0);
-if (!$id) redirect('/hpp-casetrack/legal-admin/complaints.php');
+if (!$id) redirect(getBasePath() . 'legal-admin/complaints.php');
 
 $stmt = $db->prepare("SELECT c.*, u.name AS client_name, u.email AS client_email, u.phone AS client_phone FROM complaints c JOIN users u ON c.client_id=u.id WHERE c.id=?");
 $stmt->execute([$id]);
 $complaint = $stmt->fetch();
-if (!$complaint) redirect('/hpp-casetrack/legal-admin/complaints.php');
+if (!$complaint) redirect(getBasePath() . 'legal-admin/complaints.php');
 
 $error = $success = '';
 
@@ -34,11 +34,10 @@ if (isPost()) {
         ];
         createNotification($complaint['client_id'], 'Status Pengaduan Diperbarui', $notifMsg[$newStatus] ?? '', 'complaint', $id, 'complaint');
 
-        // If verified: redirect to create full data intake
         if ($newStatus === 'verified') {
-            $success = 'Pengaduan berhasil diverifikasi. Klien akan diminta melengkapi data.';
+            $success = 'Pengaduan berhasil diverifikasi. Silakan klik Buat Kasus.';
         } else {
-            redirect('/hpp-casetrack/legal-admin/complaints.php?msg=updated');
+            redirect(getBasePath() . 'legal-admin/complaints.php?msg=updated');
         }
 
         // Reload complaint
@@ -46,6 +45,11 @@ if (isPost()) {
         $complaint = $stmt->fetch();
     }
 }
+
+// Cek apakah pengaduan sudah punya kasus
+$caseStmt = $db->prepare("SELECT case_number FROM cases WHERE complaint_id=?");
+$caseStmt->execute([$id]);
+$existingCase = $caseStmt->fetch();
 
 $pageTitle = 'Detail Pengaduan — ' . sanitize($complaint['title']);
 $base = getBasePath();
@@ -58,9 +62,9 @@ include __DIR__ . '/../includes/header.php';
 
   <!-- Breadcrumb -->
   <nav class="flex items-center gap-2 text-sm text-[#8e706c] mb-6">
-    <a href="/hpp-casetrack/legal-admin/dashboard.php" class="hover:text-[#800000]">Dashboard</a>
+    <a href="<?= getBasePath() ?>legal-admin/dashboard.php" class="hover:text-[#800000]">Dashboard</a>
     <span class="material-symbols-outlined text-[16px]">chevron_right</span>
-    <a href="/hpp-casetrack/legal-admin/complaints.php" class="hover:text-[#800000]">Pengaduan</a>
+    <a href="<?= getBasePath() ?>legal-admin/complaints.php" class="hover:text-[#800000]">Pengaduan</a>
     <span class="material-symbols-outlined text-[16px]">chevron_right</span>
     <span class="text-[#191c1d] font-medium">Detail Pengaduan</span>
   </nav>
@@ -80,14 +84,14 @@ include __DIR__ . '/../includes/header.php';
               <?= statusBadge($complaint['status']) ?>
               <span class="text-xs text-[#8e706c]">Masuk: <?= formatDate($complaint['created_at'], 'd M Y, H:i') ?></span>
             </div>
-            <h1 class="text-2xl font-bold text-[#191c1d]"><?= sanitize($complaint['title']) ?></h1>
+            <h1 class="text-2xl font-bold text-[#191c1d]"><?= sanitize(html_entity_decode($complaint['title'], ENT_QUOTES)) ?></h1>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4 mb-5">
           <div class="bg-[#f3f4f5] rounded-lg p-3">
             <p class="text-xs text-[#8e706c] uppercase tracking-wider mb-1">Kategori Kasus</p>
-            <p class="font-semibold text-sm"><?= sanitize($complaint['category'] ?? 'Tidak ditentukan') ?></p>
+            <p class="font-semibold text-sm"><?= sanitize(html_entity_decode($complaint['category'] ?? 'Tidak ditentukan', ENT_QUOTES)) ?></p>
           </div>
           <div class="bg-[#f3f4f5] rounded-lg p-3">
             <p class="text-xs text-[#8e706c] uppercase tracking-wider mb-1">Ditinjau Oleh</p>
@@ -98,7 +102,7 @@ include __DIR__ . '/../includes/header.php';
         <div class="mb-5">
           <h3 class="text-xs font-semibold text-[#5a413d] uppercase tracking-wider mb-3">Kronologi / Deskripsi</h3>
           <div class="bg-[#f8f9fa] rounded-xl p-5 border border-[#e1e3e4] text-sm leading-relaxed text-[#191c1d]">
-            <?= nl2br(sanitize($complaint['description'])) ?>
+            <?= nl2br(sanitize(html_entity_decode($complaint['description'], ENT_QUOTES))) ?>
           </div>
         </div>
 
@@ -112,8 +116,7 @@ include __DIR__ . '/../includes/header.php';
             <p class="text-sm font-medium">Lampiran Dokumen</p>
             <p class="text-xs text-[#8e706c] truncate"><?= sanitize(basename($complaint['attachment_path'])) ?></p>
           </div>
-          <a href="/<?= $complaint['attachment_path'] ?>" target="_blank"
-            class="btn-outline btn-sm">
+          <a href="/<?= sanitize($complaint['attachment_path']) ?>" target="_blank" class="btn-outline btn-sm">
             <span class="material-symbols-outlined text-[16px]">download</span>
             Unduh
           </a>
@@ -124,10 +127,24 @@ include __DIR__ . '/../includes/header.php';
         <?php if ($complaint['admin_notes']): ?>
         <div class="mt-5 bg-yellow-50 border border-yellow-200 rounded-xl p-4">
           <p class="text-xs font-semibold text-yellow-800 uppercase tracking-wider mb-1">Catatan Admin</p>
-          <p class="text-sm text-yellow-900"><?= nl2br(sanitize($complaint['admin_notes'])) ?></p>
+          <p class="text-sm text-yellow-900"><?= nl2br(sanitize(html_entity_decode($complaint['admin_notes'], ENT_QUOTES))) ?></p>
         </div>
         <?php endif; ?>
       </div>
+
+      <!-- Buat Kasus — hanya untuk pengaduan terverifikasi -->
+      <?php if ($complaint['status'] === 'verified'): ?>
+      <div class="card p-6">
+        <?php if ($existingCase): ?>
+        <p class="text-sm">Sudah menjadi kasus: <strong><?= sanitize($existingCase['case_number']) ?></strong></p>
+        <?php else: ?>
+        <a href="<?= getBasePath() ?>legal-admin/create-case.php?complaint_id=<?= $id ?>" class="btn-primary w-full justify-center py-2.5">
+          <span class="material-symbols-outlined text-[18px]">gavel</span>
+          Buat Kasus
+        </a>
+        <?php endif; ?>
+      </div>
+      <?php endif; ?>
 
       <!-- Action Panel — only show if not yet finalized -->
       <?php if (in_array($complaint['status'], ['new','pending_completion'])): ?>
@@ -232,7 +249,7 @@ include __DIR__ . '/../includes/header.php';
           </div>
           <?php if ($complaint['reviewed_at']): ?>
           <div class="timeline-item">
-            <div class="timeline-dot <?= $complaint['status'] === 'rejected' ? 'bg-red-500' : '' ?>" style="background:<?= $complaint['status']==='verified' ? '#22c55e' : ($complaint['status']==='rejected'?'#ef4444':'#f59e0b') ?>"></div>
+            <div class="timeline-dot" style="background:<?= $complaint['status']==='verified' ? '#22c55e' : ($complaint['status']==='rejected'?'#ef4444':'#f59e0b') ?>"></div>
             <p class="text-sm font-medium"><?= ucfirst(str_replace('_',' ',$complaint['status'])) ?></p>
             <p class="text-xs text-[#8e706c]"><?= formatDate($complaint['reviewed_at']) ?></p>
           </div>

@@ -85,7 +85,7 @@ tailwind.config = {
       </button>
       <!-- User dropdown -->
       <div id="user-dropdown" class="hidden absolute right-0 top-12 w-52 bg-white rounded-xl shadow-xl border border-[#e1e3e4] z-50 overflow-hidden">
-        <a href="/hpp-casetrack/profile.php" class="flex items-center gap-3 px-4 py-3 hover:bg-[#f3f4f5] text-sm transition-colors">
+        <a href="<?= $base ?>profile.php" class="flex items-center gap-3 px-4 py-3 hover:bg-[#f3f4f5] text-sm transition-colors">
           <span class="material-symbols-outlined text-[20px]">person</span> Profil Saya
         </a>
         <hr class="border-[#e1e3e4]"/>

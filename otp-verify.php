@@ -1,11 +1,11 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/config/auth.php';
 require_once __DIR__ . '/includes/functions.php';
 
-session_start();
+startSession();
 $email = $_SESSION['otp_email'] ?? '';
 $demoOtp = $_SESSION['otp_code'] ?? '';
-if (!$email) redirect('/hpp-casetrack/register.php');
+if (!$email) redirect('register.php');
 
 $error = $success = '';
 
@@ -20,7 +20,7 @@ if (isPost()) {
     } else {
         $db->prepare("UPDATE users SET is_active=1, email_verified_at=NOW(), otp_code=NULL WHERE id=?")->execute([$user['id']]);
         unset($_SESSION['otp_email'], $_SESSION['otp_code']);
-        redirect('/hpp-casetrack/login.php?verified=1');
+        redirect('login.php?verified=1');
     }
 }
 ?>

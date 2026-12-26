@@ -1,31 +1,31 @@
-﻿<?php
+<?php
+ini_set('display_errors', '1');
+error_reporting(E_ALL);
+
 require_once __DIR__ . '/../config/auth.php';
 require_once __DIR__ . '/../includes/functions.php';
 requireRole('client');
 $user = currentUser();
 $db   = getDB();
 
-session_start();
 $complaintId = $_SESSION['complaint_id'] ?? null;
-if (!$complaintId) redirect('/hpp-casetrack/client/new-case-step1.php');
+if (!$complaintId) redirect(getBasePath() . 'client/new-case-step1.php');
 
 $error = '';
 if (isPost()) {
-    $uploadedAny = false;
     $errors = [];
+    $fileFields = ['ktp' => 'identity', 'bukti_pendukung' => 'evidence', 'dokumen_legal' => 'court_doc'];
 
-    $fileFields = ['ktp','bukti_pendukung','dokumen_legal'];
-    foreach ($fileFields as $field) {
-        if (!empty($_FILES[$field]['name'])) {
+    if (empty($_FILES['ktp']['name'])) {
+        $errors[] = 'KTP / Identitas Diri wajib diunggah.';
+    } else {
+        foreach ($fileFields as $field => $category) {
+            if (empty($_FILES[$field]['name'])) continue;
+
             $upload = handleUpload($_FILES[$field], 'documents');
             if ($upload['success']) {
-                $db->prepare("INSERT INTO documents (complaint_id_ref, client_id, uploaded_by, file_name, file_path, file_type, file_size, category) SELECT ?, ?, ?, ?, ?, ?, ?, ?")
-                   // simplified insert
-                   ;
-                // Store document record
-                $stmt = $db->prepare("INSERT INTO documents (client_id, uploaded_by, file_name, file_path, file_type, file_size, category) VALUES (?,?,?,?,?,?,?)");
-                $stmt->execute([$user['id'], $user['id'], $_FILES[$field]['name'], $upload['path'], pathinfo($_FILES[$field]['name'], PATHINFO_EXTENSION), $_FILES[$field]['size'], 'identity']);
-                $uploadedAny = true;
+                $stmt = $db->prepare("INSERT INTO complaint_documents (complaint_id, client_id, uploaded_by, file_name, file_path, file_type, file_size, category) VALUES (?,?,?,?,?,?,?,?)");
+                $stmt->execute([$complaintId, $user['id'], $user['id'], $_FILES[$field]['name'], $upload['path'], pathinfo($_FILES[$field]['name'], PATHINFO_EXTENSION), $_FILES[$field]['size'], $category]);
             } else {
                 $errors[] = $upload['message'];
             }
@@ -33,9 +33,7 @@ if (isPost()) {
     }
 
     if ($errors) { $error = implode(', ', $errors); }
-    else {
-        redirect('/hpp-casetrack/client/new-case-step3.php');
-    }
+    else { redirect(getBasePath() . 'client/new-case-step3.php'); }
 }
 
 $pageTitle = 'Ajukan Kasus — Langkah 2';
@@ -75,11 +73,11 @@ include __DIR__ . '/../includes/header.php';
 
     <?php
     $uploadFields = [
-      ['ktp', 'KTP / Identitas Diri', 'Scan/foto KTP yang jelas dan terbaca', 'identity', true],
-      ['bukti_pendukung', 'Bukti Pendukung', 'Foto, tangkapan layar, atau dokumen yang relevan dengan kasus', 'evidence', false],
-      ['dokumen_legal', 'Dokumen Legal (opsional)', 'Sertifikat, akta, surat kuasa, atau dokumen hukum lainnya', 'court_doc', false],
+      ['ktp', 'KTP / Identitas Diri', 'Scan/foto KTP yang jelas dan terbaca', true],
+      ['bukti_pendukung', 'Bukti Pendukung', 'Foto, tangkapan layar, atau dokumen yang relevan dengan kasus', false],
+      ['dokumen_legal', 'Dokumen Legal (opsional)', 'Sertifikat, akta, surat kuasa, atau dokumen hukum lainnya', false],
     ];
-    foreach ($uploadFields as [$name, $label, $desc, $cat, $required]):
+    foreach ($uploadFields as [$name, $label, $desc, $required]):
     ?>
     <div class="card p-5">
       <div class="flex items-start justify-between gap-3 mb-4">
@@ -94,7 +92,7 @@ include __DIR__ . '/../includes/header.php';
       <div id="drop-<?= $name ?>" class="border-2 border-dashed border-[#e2bfb9] rounded-xl p-5 text-center cursor-pointer hover:border-[#800000] transition-all">
         <p class="text-sm text-[#5a413d]">Klik atau drag file ke sini</p>
         <p class="text-xs text-[#8e706c] mt-1">PDF, JPG, PNG, DOCX — maks 10MB</p>
-        <input type="file" id="<?= $name ?>" name="<?= $name ?>" <?= $required ? 'required' : '' ?> accept=".pdf,.jpg,.jpeg,.png,.docx" class="hidden"/>
+        <input type="file" id="<?= $name ?>" name="<?= $name ?>" accept=".pdf,.jpg,.jpeg,.png,.docx" class="hidden"/>
       </div>
       <div id="prev-<?= $name ?>" class="mt-2 space-y-1"></div>
     </div>
@@ -102,7 +100,7 @@ include __DIR__ . '/../includes/header.php';
 
     <div class="section-divider"></div>
     <div class="flex gap-3 justify-between">
-      <a href="/hpp-casetrack/client/new-case-step1.php" class="btn-outline">
+      <a href="<?= getBasePath() ?>client/new-case-step1.php" class="btn-outline">
         <span class="material-symbols-outlined text-[18px]">arrow_back</span> Kembali
       </a>
       <button type="submit" class="btn-primary px-8">
@@ -114,8 +112,10 @@ include __DIR__ . '/../includes/header.php';
 </div>
 </div>
 <script>
-['ktp','bukti_pendukung','dokumen_legal'].forEach(name => {
-  initDropzone('drop-'+name, name, 'prev-'+name);
+document.addEventListener('DOMContentLoaded', function () {
+  ['ktp','bukti_pendukung','dokumen_legal'].forEach(name => {
+    initDropzone('drop-'+name, name, 'prev-'+name);
+  });
 });
 </script>
 <?php include __DIR__ . '/../includes/footer.php'; ?>

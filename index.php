@@ -2,10 +2,37 @@
 require_once __DIR__ . '/config/auth.php';
 require_once __DIR__ . '/includes/functions.php';
 
-// Redirect logged-in users to their dashboard
+// Pemetaan role database ke folder fisik di server (mencegah error 404 akibat bentrok '_' vs '-')
+$roleRedirects = [
+    'admin'        => 'admin/dashboard.php',
+    'legal_admin'  => 'legal-admin/dashboard.php',
+    'ceo'          => 'ceo/dashboard.php',
+    'pengacara_pj' => 'pengacara-pj/dashboard.php',
+    'lawyer'       => 'lawyer/dashboard.php',
+    'finance'      => 'finance/dashboard.php',
+    'head_finance' => 'head-finance/dashboard.php',
+    'client'       => 'client/dashboard.php',
+];
+
+// Redirect jika user sudah login
 if (isLoggedIn()) {
-    $redirects = ROLE_REDIRECTS;
-    redirect($redirects[currentUser()['role']] ?? '/client/dashboard.php');
+    $userRole = currentUser()['role'] ?? 'client';
+    $target = $roleRedirects[$userRole] ?? 'client/dashboard.php';
+    redirect($target);
+}
+
+// Inisialisasi koneksi database & ambil data pengacara secara aman
+$lawyers = [];
+try {
+    $db = getDB();
+    if ($db) {
+        $stmt = $db->query("SELECT u.*, lw.specialization, lw.years_experience, lw.bio FROM users u JOIN lawyers lw ON u.id=lw.user_id WHERE u.is_active=1 LIMIT 6");
+        if ($stmt) {
+            $lawyers = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }
+    }
+} catch (Exception $e) {
+    $lawyers = [];
 }
 
 $pageTitle = 'HPP Law Office';
@@ -55,7 +82,7 @@ body { font-family: 'Plus Jakarta Sans', sans-serif; }
 <!-- Navigation -->
 <nav class="fixed top-0 w-full z-50 bg-[#570000]/95 backdrop-blur-md border-b border-white/10 shadow-lg">
   <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-    <a href="/" class="flex items-center gap-3">
+    <a href="index.php" class="flex items-center gap-3">
       <div class="w-9 h-9 rounded-xl bg-[#fed65b] flex items-center justify-center shadow">
         <span class="material-symbols-outlined text-[#800000] text-xl" style="font-variation-settings:'FILL' 1">gavel</span>
       </div>
@@ -169,7 +196,6 @@ body { font-family: 'Plus Jakarta Sans', sans-serif; }
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <?php
-      $lawyers = $db->query("SELECT u.*, lw.specialization, lw.years_experience, lw.bio FROM users u JOIN lawyers lw ON u.id=lw.user_id WHERE u.is_active=1 LIMIT 6")->fetchAll();
       foreach ($lawyers as $lw):
       ?>
       <div class="lawyer-card">
